@@ -15,7 +15,7 @@ def teardown_parameters():
         "DeleteAutomatedBackups": True
     }
 
-rds = boto3.client('rds', region_name='us-east-1')
+rds = boto3.client('rds', region_name=os.getenv("AWS_REGION", "us-east-1"))
 
 try:
     params = teardown_parameters()
@@ -23,6 +23,15 @@ try:
     print(f"Sending delete request for instance '{params['DBInstanceIdentifier']}'...")
     
     rds.delete_db_instance(**params)
+    
+    print("Delete request sent. Waiting for the instance to be completely deleted...")
+    print("This should take a few minutes")
+    
+    waiter = rds.get_waiter('db_instance_deleted')
+    waiter.wait(
+        DBInstanceIdentifier=params["DBInstanceIdentifier"],
+        WaiterConfig={'Delay': 30, 'MaxAttempts': 60}
+    )
     
     print("Instance deleted successfully.")
     
