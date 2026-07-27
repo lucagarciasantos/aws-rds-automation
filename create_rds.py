@@ -22,7 +22,7 @@ def db_parameters():
         "StorageType": "gp3"
     }
 
-rds = boto3.client('rds', region_name = 'us-east-1')
+rds = boto3.client('rds', region_name=os.getenv("AWS_REGION", "us-east-1"))
 
 try:
     params = db_parameters()
@@ -40,7 +40,7 @@ try:
     response = rds.describe_db_instances(DBInstanceIdentifier=params["DBInstanceIdentifier"])
     endpoint = response['DBInstances'][0]['Endpoint']
 
-    print(f"Instance is ready.")
+    print("Instance is ready.")
     print(f"Endpoint: {endpoint['Address']}")
     print(f"Port: {endpoint['Port']}")
 
