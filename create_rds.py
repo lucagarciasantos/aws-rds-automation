@@ -8,7 +8,7 @@ def db_parameters():
 
     for param in required_parameters:
         if os.getenv(param) is None:
-            raise ValueError(f"{param} was not defined. Set in PowerShell with $env:{param}='YourParam'")
+            raise ValueError(f"{param} was not defined. Set in PowerShell with $env:{param} = 'YourParam'")
 
     return {
         "DBInstanceIdentifier": os.getenv("DB_INSTANCE_IDENTIFIER", "rds-sql-express-dev"),
@@ -29,7 +29,8 @@ try:
 
     rds.create_db_instance(**params)
 
-    print("Request sent. Waiting for the instance to become available. (This should take a few minutes)")
+    print("Request sent. Waiting for the instance to become available...")
+    print("This should take a few minutes")
 
     waiter = rds.get_waiter('db_instance_available')
     waiter.wait(
@@ -37,7 +38,7 @@ try:
         WaiterConfig = {'Delay': 30, 'MaxAttempts': 60}
     )
 
-    response = rds.describe_db_instances(DBInstanceIdentifier=params["DBInstanceIdentifier"])
+    response = rds.describe_db_instances(DBInstanceIdentifier = params["DBInstanceIdentifier"])
     endpoint = response['DBInstances'][0]['Endpoint']
 
     print("Instance is ready.")
