@@ -1,0 +1,32 @@
+import boto3
+import os
+from botocore.exceptions import ClientError
+
+def teardown_parameters():
+    required_parameters = ["DB_INSTANCE_IDENTIFIER"]
+
+    for param in required_parameters:
+        if os.getenv(param) is None:
+            raise ValueError(f"{param} was not defined. Set in PowerShell with $env:{param}='YourParam'")
+
+    return {
+        "DBInstanceIdentifier": os.getenv("DB_INSTANCE_IDENTIFIER"),
+        "SkipFinalSnapshot": True,
+        "DeleteAutomatedBackups": True
+    }
+
+rds = boto3.client('rds', region_name='us-east-1')
+
+try:
+    params = teardown_parameters()
+
+    print(f"Sending delete request for instance '{params['DBInstanceIdentifier']}'...")
+    
+    rds.delete_db_instance(**params)
+    
+    print("Instance deleted successfully.")
+    
+except ClientError as e:
+    print("Something went wrong.")
+    print(e.response["Error"]["Code"])
+    print(e.response["Error"]["Message"])
